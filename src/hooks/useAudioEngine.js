@@ -486,14 +486,26 @@ export function useAudioEngine(sensitivity = 1.0, bpm = 120) {
 
     // Check if source loaded
     if (!el.src || el.src === window.location.href || el.src === '' || isPurgedRef.current) {
-      if (isPurgedRef.current || !el.src) {
-        console.warn('[AudioEngine] No audio track loaded. Drop an audio track to play.');
-        return;
+      try {
+        const procUrl = createProceduralAudioTrack(64, bpm || 120);
+        if (procUrl) {
+          el.src = procUrl;
+          el.loop = true;
+          isPurgedRef.current = false;
+          el.preload = 'auto';
+          el.load();
+        } else {
+          el.src = './assets-bg/excavating-neverland.mp3';
+          isPurgedRef.current = false;
+          el.preload = 'auto';
+          el.load();
+        }
+      } catch (_) {
+        el.src = './assets-bg/excavating-neverland.mp3';
+        isPurgedRef.current = false;
+        el.preload = 'auto';
+        el.load();
       }
-      const defaultTrackUrl = './assets-bg/excavating-neverland.mp3';
-      el.src = defaultTrackUrl;
-      el.preload = 'auto';
-      el.load();
     } else {
       el.preload = 'auto';
     }

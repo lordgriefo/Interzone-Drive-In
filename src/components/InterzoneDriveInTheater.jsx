@@ -1039,6 +1039,28 @@ export function InterzoneDriveInTheater({
                       ENTER STUDIO ➔
                     </button>
                     <a
+                      href="https://github.com/lordgriefo/strangelet-kineto-cut/releases/download/v1.27/Strangelet.Kineto-Cut-Setup-1.27.exe"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Download Strangelet KinetiCUT Windows Desktop App v1.27 (.exe)"
+                      style={{
+                        background: 'rgba(0, 229, 255, 0.15)',
+                        color: '#00e5ff',
+                        border: '1px solid rgba(0, 229, 255, 0.5)',
+                        borderRadius: 3,
+                        padding: '6px 8px',
+                        fontSize: 8,
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        fontFamily: 'monospace',
+                      }}
+                    >
+                      💾 (.EXE)
+                    </a>
+                    <a
                       href="https://perchance.org/strangelet-keneticut"
                       target="_blank"
                       rel="noopener noreferrer"

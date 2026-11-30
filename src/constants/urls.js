@@ -3,10 +3,15 @@
 
 export const WEB_APP_URL = 'https://interzone-drive-in.vercel.app/';
 
-// Windows Desktop Executable (.exe) download link for Strangelet Stitch
-export const DESKTOP_EXE_DOWNLOAD_URL =
-  import.meta.env.VITE_DESKTOP_DOWNLOAD_URL ||
-  'https://github.com/lordgriefo/strangelet-stitch/releases/download/v1.1.0/Strangelet_Stitch_1.1.0_x64-setup.exe';
+// Windows Desktop Executable (.exe) download link for Strangelet KinetiCUT
+export const KINETICUT_DESKTOP_EXE_DOWNLOAD_URL =
+  import.meta.env.VITE_KINETICUT_DOWNLOAD_URL ||
+  'https://github.com/lordgriefo/strangelet-kineto-cut/releases/download/v1.27/Strangelet.Kineto-Cut-Setup-1.27.exe';
+
+export const KINETICUT_RELEASES_URL =
+  'https://github.com/lordgriefo/strangelet-kineto-cut/releases';
+
+export const DESKTOP_EXE_DOWNLOAD_URL = KINETICUT_DESKTOP_EXE_DOWNLOAD_URL;
 
 export const STRANGELET_STITCH_RELEASE_URL =
   'https://github.com/lordgriefo/strangelet-stitch/releases/tag/v1.1.0';
