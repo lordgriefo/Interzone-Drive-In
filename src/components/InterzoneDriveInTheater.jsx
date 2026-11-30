@@ -1640,10 +1640,8 @@ export function InterzoneDriveInTheater({
                 </div>
 
                 {/* 9. Strangelet Stitch */}
-                <a
-                  href="https://github.com/lordgriefo/strangelet-stitch"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <div
+                  onClick={() => window.open('https://lordgriefo.github.io/strangelet-stitch/', '_blank')}
                   style={{
                     padding: 16,
                     backgroundColor: 'rgba(25, 15, 35, 0.88)',
@@ -1651,7 +1649,7 @@ export function InterzoneDriveInTheater({
                     border: '1px solid rgba(192, 132, 252, 0.55)',
                     boxShadow: '0 0 14px rgba(192, 132, 252, 0.25)',
                     textAlign: 'left',
-                    textDecoration: 'none',
+                    cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -1671,31 +1669,97 @@ export function InterzoneDriveInTheater({
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontSize: 22 }}>🪡</span>
-                      <span style={{ fontSize: 8.5, color: '#c084fc', fontFamily: 'monospace' }}>github.com ↗</span>
+                      <span
+                        style={{
+                          fontSize: 7.5,
+                          fontFamily: "'Syncopate', sans-serif",
+                          fontWeight: 800,
+                          color: '#000',
+                          backgroundColor: '#c084fc',
+                          padding: '2px 5px',
+                          borderRadius: 2,
+                        }}
+                      >
+                        ONLINE WEB PORTAL ↗
+                      </span>
                     </div>
                     <div style={{ fontFamily: "'Syncopate', sans-serif", fontSize: 10.5, fontWeight: 800, color: '#c084fc' }}>
                       STRANGELET STITCH
                     </div>
                     <div style={{ fontSize: 7.5, color: '#e9d5ff', fontFamily: 'monospace', marginTop: 1 }}>
-                      LIVING REEL STITCHER
+                      LIVING REEL STITCHER · WEB & DESKTOP
                     </div>
                     <div style={{ fontSize: 9.5, color: '#e4e4e7', marginTop: 4, lineHeight: 1.4 }}>
                       Beat-synced video montage choreography, multi-scene living reel stitcher & audio-reactive visual cut-up laboratory.
                     </div>
                   </div>
-                  <div
-                    style={{
-                      marginTop: 12,
-                      fontSize: 8,
-                      fontFamily: "'Syncopate', sans-serif",
-                      color: '#c084fc',
-                      fontWeight: 700,
-                      letterSpacing: 1,
-                    }}
-                  >
-                    EXPLORE STRANGELET STITCH ➔
+                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div
+                      style={{
+                        fontSize: 8,
+                        fontFamily: "'Syncopate', sans-serif",
+                        color: '#c084fc',
+                        fontWeight: 700,
+                        letterSpacing: 1,
+                      }}
+                    >
+                      ⚡ LAUNCH STRANGELET STITCH ➔
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} onClick={(e) => e.stopPropagation()}>
+                      <a
+                        href="https://lordgriefo.github.io/strangelet-stitch/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: 7.5,
+                          fontFamily: "'Syncopate', sans-serif",
+                          color: '#00e5ff',
+                          textDecoration: 'none',
+                          border: '1px solid rgba(0, 229, 255, 0.4)',
+                          padding: '2px 6px',
+                          borderRadius: 2,
+                          background: 'rgba(0, 229, 255, 0.1)',
+                        }}
+                      >
+                        ▶ LAUNCH WEB APP
+                      </a>
+                      <a
+                        href="https://github.com/lordgriefo/strangelet-stitch/releases/download/v1.1.0/Strangelet_Stitch_1.1.0_x64-setup.exe"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: 7.5,
+                          fontFamily: "'Syncopate', sans-serif",
+                          color: '#fbbf24',
+                          textDecoration: 'none',
+                          border: '1px solid rgba(251, 191, 36, 0.4)',
+                          padding: '2px 6px',
+                          borderRadius: 2,
+                          background: 'rgba(251, 191, 36, 0.1)',
+                        }}
+                      >
+                        💾 WINDOWS (.EXE)
+                      </a>
+                      <a
+                        href="https://github.com/lordgriefo/strangelet-stitch"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: 7.5,
+                          fontFamily: "'Syncopate', sans-serif",
+                          color: '#c084fc',
+                          textDecoration: 'none',
+                          border: '1px solid rgba(192, 132, 252, 0.4)',
+                          padding: '2px 6px',
+                          borderRadius: 2,
+                          background: 'rgba(192, 132, 252, 0.1)',
+                        }}
+                      >
+                        📦 GITHUB REPO
+                      </a>
+                    </div>
                   </div>
-                </a>
+                </div>
 
                 {/* 10. As Above, So Below by O'Shibboleth */}
                 <div
