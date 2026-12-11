@@ -1831,10 +1831,10 @@ export function InterzoneDriveInTheater({
                       BY O'SHIBBOLETH
                     </div>
                     <div style={{ fontSize: 7.5, color: '#fef08a', fontFamily: 'monospace', marginTop: 1 }}>
-                      ROOTSY WEIRDCORE HIP-HOP • DOUBLE LP
+                      OLD-TIMEY SAMPLEDELIA · OCCULT PORCH JAMS
                     </div>
                     <div style={{ fontSize: 9.5, color: '#e4e4e7', marginTop: 5, lineHeight: 1.4 }}>
-                      Appalachian clawhammer banjo meets boom-bap breakbeats, The Archivist lore cards, 12 grimoire covers, and hand-stitched Whitman sampler lyrics.
+                      Old-timey sampledelic porch jams &amp; ceremonial magick — 30 tracks across six volumes, 12 antique grimoire covers, historical liner notes, needlepoint lyric sheets &amp; full album download.
                     </div>
                   </div>
                   <div style={{ marginTop: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1858,6 +1858,24 @@ export function InterzoneDriveInTheater({
                       }}
                     >
                       ▶ STREAM ALBUM ➔
+                    </a>
+                    <a
+                      href="https://lordgriefo.github.io/as-above-so-below/#download"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        fontSize: 7.5,
+                        fontFamily: "'Syncopate', sans-serif",
+                        color: '#fef08a',
+                        border: '1px solid rgba(251, 191, 36, 0.65)',
+                        padding: '5px 8px',
+                        borderRadius: 3,
+                        textDecoration: 'none',
+                        background: 'rgba(251, 191, 36, 0.16)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      📦 DOWNLOAD
                     </a>
                     <a
                       href="https://github.com/lordgriefo/as-above-so-below"
