@@ -51,7 +51,14 @@ async function decodeWaveformPeaks(fileOrUrl, sampleCount = 200) {
       }
       const max = Math.max(...peaks, 0.001);
       const result = peaks.map((p) => p / max);
-      if (cacheKey) peaksCache.set(cacheKey, result);
+      if (cacheKey) {
+        // Cap cache size to prevent unbounded memory growth across long sessions
+        if (peaksCache.size >= 10) {
+          const oldestKey = peaksCache.keys().next().value;
+          if (oldestKey) peaksCache.delete(oldestKey);
+        }
+        peaksCache.set(cacheKey, result);
+      }
       return result;
     })();
 
@@ -446,6 +453,7 @@ export function useAudioEngine(sensitivity = 1.0, bpm = 120) {
   }, [toggleMute]);
 
   // ── loadAudioTrack ─────────────────────────────────────────────────────
+  const lastBlobUrlRef = useRef(null);
   const loadAudioTrack = useCallback((fileOrUrl, autoPlay = false) => {
     isPurgedRef.current = false;
     const el = audioRef.current;
@@ -455,10 +463,28 @@ export function useAudioEngine(sensitivity = 1.0, bpm = 120) {
     setIsPlaying(false);
     setCurrentTime(0);
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (meydaAnalyzerRef.current) try { meydaAnalyzerRef.current.stop(); } catch (_) {}
 
-    const url = typeof fileOrUrl === 'string' ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+    // Reset transient detector state cleanly so Song 2/3/4 chop & flash identically to Song 1
+    fluxHistoryRef.current = [];
+    lastTransientTime.current = 0;
+
+    // Revoke any previously created local blob URL to avoid memory leaks
+    if (lastBlobUrlRef.current) {
+      try { URL.revokeObjectURL(lastBlobUrlRef.current); } catch (_) {}
+      lastBlobUrlRef.current = null;
+    }
+
+    let url;
+    if (typeof fileOrUrl === 'string') {
+      url = fileOrUrl;
+    } else {
+      url = URL.createObjectURL(fileOrUrl);
+      lastBlobUrlRef.current = url;
+    }
+
     el.src = url;
-    el.preload = 'auto';
+    el.preload = autoPlay ? 'auto' : 'metadata';
     el.muted = isMuted;
     el.volume = volume;
     el.load();
@@ -468,8 +494,20 @@ export function useAudioEngine(sensitivity = 1.0, bpm = 120) {
 
     if (autoPlay) {
       ensureAudioGraph();
-      unlockAudio().then(() => {
-        el.play().then(() => setIsPlaying(true)).catch((err) => console.warn('[AudioEngine] Autoplay failed:', err));
+      unlockAudio().then(async () => {
+        if (audioContextRef.current?.state === 'suspended') {
+          try { await audioContextRef.current.resume(); } catch (_) {}
+        }
+        try {
+          await el.play();
+          setIsPlaying(true);
+          // CRITICAL: Restart Meyda + FFT RAF clock loop so beat-reactive chopping & flashing
+          // keep firing on Song 2, Song 3, Song 4, and auto-advance!
+          if (meydaAnalyzerRef.current) try { meydaAnalyzerRef.current.start(); } catch (_) {}
+          startClockAndAnalysis();
+        } catch (err) {
+          console.warn('[AudioEngine] Autoplay failed:', err);
+        }
       });
     }
 
@@ -477,7 +515,7 @@ export function useAudioEngine(sensitivity = 1.0, bpm = 120) {
     setTimeout(() => {
       decodeWaveformPeaks(fileOrUrl).then(setWaveformPeaks);
     }, 150);
-  }, [isMuted, volume, unlockAudio, ensureAudioGraph]);
+  }, [isMuted, volume, unlockAudio, ensureAudioGraph, startClockAndAnalysis]);
 
   // ── togglePlay ─────────────────────────────────────────────────────────
   const togglePlay = useCallback(async () => {

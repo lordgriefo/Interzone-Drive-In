@@ -43,70 +43,19 @@ function mediaScannerPlugin() {
       }
     };
 
-    // 1. Scan public/assets-bg folders
+    // 1. Scan only the trimmed 4-track showcase & Drive-In folders in public/assets-bg
     scanDirectory(path.resolve(root, 'public/assets-bg/excavating'), './assets-bg/excavating');
-    scanDirectory(path.resolve(root, 'public/assets-bg/wait-till-you-see-it'), './assets-bg/wait-till-you-see-it');
-    scanDirectory(path.resolve(root, 'public/assets-bg/puppet-man'), './assets-bg/puppet-man');
-    scanDirectory(path.resolve(root, 'public/assets-bg/radiator-hum'), './assets-bg/radiator-hum');
-    scanDirectory(path.resolve(root, 'public/assets-bg/thelema-mountain'), './assets-bg/thelema-mountain');
     scanDirectory(path.resolve(root, 'public/assets-bg/eighth-sphere'), './assets-bg/eighth-sphere');
     scanDirectory(path.resolve(root, 'public/assets-bg/high-roller'), './assets-bg/high-roller');
-    scanDirectory(path.resolve(root, 'public/assets-bg/the-breach'), './assets-bg/the-breach');
-    scanDirectory(path.resolve(root, 'public/assets-bg/babalon'), './assets-bg/babalon');
+    scanDirectory(path.resolve(root, 'public/assets-bg/radiator-hum'), './assets-bg/radiator-hum');
     scanDirectory(path.resolve(root, 'public/assets-bg/synchro-vox'), './assets-bg/synchro-vox');
     scanDirectory(path.resolve(root, 'public/assets-bg/drive-in'), './assets-bg/drive-in');
-    scanDirectory(path.resolve(root, 'public/assets-bg/iz-extras'), './assets-bg/iz-extras');
-    scanDirectory(path.resolve(root, 'public/assets-bg/iz-webms'), './assets-bg/iz-webms');
-    scanDirectory(path.resolve(root, 'public/assets-bg/iz-webm'), './assets-bg/iz-webm');
-    scanDirectory(path.resolve(root, 'public/assets-bg/extra-images'), './assets-bg/extra-images');
-
-    // 2. Scan public/iz-extras & public/iz-webms
-    scanDirectory(path.resolve(root, 'public/iz-extras'), './iz-extras');
-    scanDirectory(path.resolve(root, 'public/iz-webms'), './iz-webms');
-
-    // 3. Scan root assets-bg/iz-extras & assets-bg/iz-webms
-    scanDirectory(path.resolve(root, 'assets-bg/iz-extras'), './assets-bg/iz-extras');
-    scanDirectory(path.resolve(root, 'assets-bg/iz-webms'), './assets-bg/iz-webms');
-    scanDirectory(path.resolve(root, 'iz-webms'), './iz-webms');
-
-    // 4. Also scan any subfolder in public/ that mentions 'webm' or 'extra'
-    const publicDir = path.resolve(root, 'public');
-    if (fs.existsSync(publicDir)) {
-      try {
-        const topDirs = fs.readdirSync(publicDir, { withFileTypes: true });
-        for (const d of topDirs) {
-          if (d.isDirectory() && (d.name.includes('webm') || d.name.includes('extra'))) {
-            scanDirectory(path.join(publicDir, d.name), `./${d.name}`);
-          }
-        }
-      } catch (_) {}
-    }
-
-    // Ensure any files in root assets-bg are mirrored into public/assets-bg so Vite/Vercel can serve them
-    const syncDir = (src, dest) => {
-      if (!fs.existsSync(src)) return;
-      if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
-      try {
-        const entries = fs.readdirSync(src, { withFileTypes: true });
-        for (const entry of entries) {
-          const srcItem = path.join(src, entry.name);
-          const destItem = path.join(dest, entry.name);
-          if (entry.isDirectory()) {
-            syncDir(srcItem, destItem);
-          } else if (entry.isFile()) {
-            if (!fs.existsSync(destItem)) {
-              fs.copyFileSync(srcItem, destItem);
-            }
-          }
-        }
-      } catch (_) {}
-    };
-
-    syncDir(path.resolve(root, 'assets-bg'), path.resolve(root, 'public/assets-bg'));
+    scanDirectory(path.resolve(root, 'public/assets-bg/puppet-man'), './assets-bg/puppet-man');
+    scanDirectory(path.resolve(root, 'public/assets-bg/iz-midnight'), './assets-bg/iz-midnight');
 
     try {
       fs.writeFileSync(manifestPath, JSON.stringify(items, null, 2), 'utf-8');
-      console.log(`[mediaScannerPlugin] Discovered ${items.length} media items from iz-extras & iz-webms`);
+      console.log(`[mediaScannerPlugin] Discovered ${items.length} curated media items`);
     } catch (err) {
       console.warn('[mediaScannerPlugin] Could not write discoveredAssets.json:', err.message);
     }

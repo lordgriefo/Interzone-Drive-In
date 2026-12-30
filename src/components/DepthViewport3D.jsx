@@ -38,53 +38,68 @@ export function DepthViewport3D({
   const fallbackTexRef = useRef(null);
 
   const textureLoaderRef = useRef(new THREE.TextureLoader());
-  const textureCacheRef = useRef({});
+  const textureCacheRef = useRef(new Map()); // LRU Map<url, { tex, isVideo, vid }>
   const activeUrlRef = useRef(null);
+
+  const MAX_CACHED_TEXTURES = 10;
+  const MAX_CACHED_VIDEOS = 4;
+
+  const disposeCacheEntry = (entry) => {
+    if (!entry) return;
+    if (entry.vid) {
+      try {
+        entry.vid.pause();
+        entry.vid.removeAttribute('src');
+        entry.vid.load();
+      } catch (_) {}
+    }
+    try { entry.tex?.dispose(); } catch (_) {}
+  };
+
+  const flushTextureCache = () => {
+    const cache = textureCacheRef.current;
+    for (const entry of cache.values()) disposeCacheEntry(entry);
+    cache.clear();
+    activeUrlRef.current = null;
+  };
+
+  const pruneTextureCache = (keepUrl) => {
+    const cache = textureCacheRef.current;
+    // Enforce max live video decoders first (6 GB VRAM budget)
+    let videoCount = 0;
+    for (const entry of cache.values()) {
+      if (entry.isVideo) videoCount++;
+    }
+    for (const [k, entry] of cache.entries()) {
+      if (videoCount <= MAX_CACHED_VIDEOS) break;
+      if (k === keepUrl || !entry.isVideo) continue;
+      disposeCacheEntry(entry);
+      cache.delete(k);
+      videoCount--;
+    }
+    // Enforce overall texture LRU cap
+    for (const [k, entry] of cache.entries()) {
+      if (cache.size <= MAX_CACHED_TEXTURES) break;
+      if (k === keepUrl) continue;
+      disposeCacheEntry(entry);
+      cache.delete(k);
+    }
+  };
 
   const mousePosRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const cameraZRef = useRef(1.0);
   const timeRef = useRef(0);
   const dispScaleRef = useRef(0.0);
 
-  // ── Pre-cache textures to prevent stutter during rapid rhythmic cutting ──
+  // Flush GPU textures & hardware video decoders cleanly when switching tracks
   useEffect(() => {
-    const assetsToPreload = [...(mediaBin || []), ...(slices || [])];
-    assetsToPreload.forEach((item) => {
-      const url = typeof item === 'string' ? item : item?.url || item?.thumbnail;
-      if (url && !textureCacheRef.current[url]) {
-        const isVideo = /\.(mp4|webm|mov|mkv)$/i.test(url) || (typeof url === 'string' && url.startsWith('blob:video'));
-        if (isVideo) {
-          const vid = document.createElement('video');
-          vid.src = url;
-          vid.crossOrigin = 'anonymous';
-          vid.loop = true;
-          vid.muted = true;
-          vid.playsInline = true;
-          vid.preload = 'auto';
-          const vTex = new THREE.VideoTexture(vid);
-          vTex.colorSpace = THREE.SRGBColorSpace;
-          vTex.minFilter = THREE.LinearFilter;
-          vTex.magFilter = THREE.LinearFilter;
-          textureCacheRef.current[url] = vTex;
-        } else {
-          textureLoaderRef.current.load(
-            url,
-            (tex) => {
-              tex.colorSpace = THREE.SRGBColorSpace;
-              tex.minFilter = THREE.LinearFilter;
-              tex.magFilter = THREE.LinearFilter;
-              tex.needsUpdate = true;
-              textureCacheRef.current[url] = tex;
-            },
-            undefined,
-            (err) => {
-              console.warn('[DepthViewport3D] Pre-cache texture warning:', url, err);
-            }
-          );
-        }
-      }
-    });
-  }, [mediaBin, slices]);
+    const onFlush = () => flushTextureCache();
+    window.addEventListener('keneticut:flush-vram', onFlush);
+    return () => {
+      window.removeEventListener('keneticut:flush-vram', onFlush);
+      flushTextureCache();
+    };
+  }, []);
 
   // ── Init Three.js scene ──────────────────────────────────────────────────
   useEffect(() => {
@@ -196,6 +211,8 @@ export function DepthViewport3D({
       container.removeEventListener('mousemove', onMouseMove);
       ro.disconnect();
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      flushTextureCache();
+      try { fallbackTex.dispose(); } catch (_) {}
       geometry.dispose();
       material.dispose();
       renderer.dispose();
@@ -249,11 +266,25 @@ export function DepthViewport3D({
 
     if (targetUrl) {
       if (targetUrl !== activeUrlRef.current) {
+        const prevUrl = activeUrlRef.current;
+        const cache = textureCacheRef.current;
+        // Pause previously active video so only 1 hardware video decoder runs at a time
+        if (prevUrl && cache.has(prevUrl)) {
+          const prevEntry = cache.get(prevUrl);
+          if (prevEntry?.vid && !prevEntry.vid.paused) {
+            try { prevEntry.vid.pause(); } catch (_) {}
+          }
+        }
+
         activeUrlRef.current = targetUrl;
-        const cached = textureCacheRef.current[targetUrl];
+        const cached = cache.get(targetUrl);
 
         if (cached) {
-          applyTexture(cached);
+          // Refresh LRU order
+          cache.delete(targetUrl);
+          cache.set(targetUrl, cached);
+          if (cached.vid && isPlaying) cached.vid.play().catch(() => {});
+          applyTexture(cached.tex);
         } else {
           const isVideo = /\.(mp4|webm|mov|mkv)$/i.test(targetUrl) || (typeof targetUrl === 'string' && targetUrl.startsWith('blob:video'));
           if (isVideo) {
@@ -263,14 +294,23 @@ export function DepthViewport3D({
             vid.loop = true;
             vid.muted = true;
             vid.playsInline = true;
-            vid.play().catch(() => {});
+            vid.preload = 'metadata';
+            if (isPlaying) vid.play().catch(() => {});
             const vTex = new THREE.VideoTexture(vid);
-            textureCacheRef.current[targetUrl] = vTex;
+            cache.set(targetUrl, { tex: vTex, isVideo: true, vid });
+            pruneTextureCache(targetUrl);
             applyTexture(vTex);
           } else {
             textureLoaderRef.current.load(targetUrl, (tex) => {
-              textureCacheRef.current[targetUrl] = tex;
-              applyTexture(tex);
+              if (activeUrlRef.current !== targetUrl && cache.size >= MAX_CACHED_TEXTURES) {
+                tex.dispose();
+                return;
+              }
+              cache.set(targetUrl, { tex, isVideo: false, vid: null });
+              pruneTextureCache(targetUrl);
+              if (activeUrlRef.current === targetUrl) {
+                applyTexture(tex);
+              }
             });
           }
         }

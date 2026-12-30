@@ -80,11 +80,11 @@ export function useTimelineState(assets, duration = 60, externalBpm, setExternal
     const known = knownAssetIdsRef.current;
     for (const id of [...known]) if (!assetIds.has(id)) known.delete(id);
 
-    // On initial startup with full media catalog, bootstrap with the curated High Roller cut
-    if (!initialStoryboardLoadedRef.current && assets.length > 50 && clipsRef.current.length === 0) {
+    // On initial startup with demo catalog, bootstrap with Track 01 (Excavating Neverland)
+    if (!initialStoryboardLoadedRef.current && assets.length > 20 && clipsRef.current.length === 0) {
       initialStoryboardLoadedRef.current = true;
       for (const a of assets) known.add(a.id);
-      const defaultSb = STORYBOARD_PRESETS.pl_high_roller;
+      const defaultSb = STORYBOARD_PRESETS.pl_excavating_neverland || Object.values(STORYBOARD_PRESETS)[0];
       if (defaultSb && defaultSb.clips) {
         loadCutTemplate(defaultSb);
         return;

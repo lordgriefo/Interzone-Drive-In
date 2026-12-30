@@ -975,12 +975,13 @@ export function MultiTrackTimeline({
               cursor: 'pointer',
               outline: 'none',
             }}
-            title="Load pre-choreographed showcase song cut templates (Excavating Neverland, Wait Till You See It, High Roller). To save or load YOUR custom cut, use 'Save Cut' and 'Load Cut' to the left."
+            title="Load pre-choreographed showcase song cut templates (Excavating Neverland, The Eighth Sphere, High Roller, Radiator Hums). To save or load YOUR custom cut, use 'Save Cut' and 'Load Cut' to the left."
           >
             <option value="">🎬 Load Demo Showcase Cut...</option>
-            <option value="sb:pl_excavating_neverland">🛸 Excavating Neverland (119 cuts · Vegas UFO Timed-FX)</option>
-            <option value="sb:pl_wait_till_you_see_it">👁 Wait Till You SEE It (78 clips · Dark Perchance)</option>
-            <option value="sb:pl_high_roller">🎰 High Roller (55 clips · Neon Grindhouse)</option>
+            <option value="sb:pl_excavating_neverland">🛸 Excavating Neverland (Vegas UFO Timed-FX)</option>
+            <option value="sb:pl_eighth_sphere">🌑 The Eighth Sphere (Cyber Strangelet)</option>
+            <option value="sb:pl_high_roller">🎰 High Roller (Neon Grindhouse)</option>
+            <option value="sb:pl_radiator">🔥 Radiator Hums (Grindhouse Cut)</option>
           </select>
         </div>
 

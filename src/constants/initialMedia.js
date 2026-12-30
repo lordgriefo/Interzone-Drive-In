@@ -76,68 +76,13 @@ export const createProceduralAudioDataUri = createProceduralAudioTrack;
 // Some overflow frames from midnight (015, 016) and greenglow (024) also
 // live in the iz-vibe folder — included separately below.
 
-// Scan iz-extras in both public/assets-bg/iz-extras and assets-bg/iz-extras
-const baseMediaItems = [
-  // ─── IZ-MIDNIGHT  (frames 001-014 in iz-midnight folder) ───
-  ...Array.from({ length: 14 }, (_, i) => {
-    const n = String(i + 1).padStart(3, '0');
-    return {
-      id: `midnight-${n}`,
-      name: `IZ Midnight ${String(i + 1).padStart(2, '0')}`,
-      url: `./assets-bg/iz-midnight/iz-drv-in_midnight-${n}.jpg`,
-      mediaType: 'image',
-    };
-  }),
-
-  // ─── IZ-MIDNIGHT overflow (frames 015-016 landed in iz-vibe folder) ───
-  {
-    id: 'midnight-015',
-    name: 'IZ Midnight 15',
-    url: './assets-bg/iz-vibe/iz-drv-in_midnight-015.jpg',
-    mediaType: 'image',
-  },
-  {
-    id: 'midnight-016',
-    name: 'IZ Midnight 16',
-    url: './assets-bg/iz-vibe/iz-drv-in_midnight-016.jpg',
-    mediaType: 'image',
-  },
-
-  // ─── IZ-GREENGLOW  (frames 001-023 in iz-greenglow folder) ───
-  // NOTE: greenglow filenames have NO dash before the number
-  ...Array.from({ length: 23 }, (_, i) => {
-    const n = String(i + 1).padStart(3, '0');
-    return {
-      id: `greenglow-${n}`,
-      name: `IZ Greenglow ${String(i + 1).padStart(2, '0')}`,
-      url: `./assets-bg/iz-greenglow/iz-drv-in_greenglow${n}.jpg`,
-      mediaType: 'image',
-    };
-  }),
-
-  // ─── IZ-GREENGLOW overflow (frame 024 landed in iz-vibe folder) ───
-  {
-    id: 'greenglow-024',
-    name: 'IZ Greenglow 24',
-    url: './assets-bg/iz-vibe/iz-drv-in_greenglow024.jpg',
-    mediaType: 'image',
-  },
-
-  // ─── IZ-VIBE  (curated: every 5th from 151, ~31 frames) ───
-  ...[
-    1, 5, 10, 15, 20, 25, 30, 35, 40, 45,
-    50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
-    100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 151,
-  ].map((n) => {
-    const ns = String(n).padStart(3, '0');
-    return {
-      id: `vibe-${ns}`,
-      name: `IZ Vibe ${ns}`,
-      url: `./assets-bg/iz-vibe/iz-drv-in_vibe-${ns}.jpg`,
-      mediaType: 'image',
-    };
-  }),
-];
+// Curated lightweight Interzone Drive-In marquee stills (4 frames)
+const baseMediaItems = ['001', '005', '010', '014'].map((n) => ({
+  id: `midnight-${n}`,
+  name: `IZ Midnight ${n}`,
+  url: `./assets-bg/iz-midnight/iz-drv-in_midnight-${n}.jpg`,
+  mediaType: 'image',
+}));
 
 import discoveredAssets from './discoveredAssets.json';
 import { STORYBOARD_PRESETS } from './storyboardPresets';

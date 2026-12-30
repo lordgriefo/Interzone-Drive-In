@@ -16,10 +16,11 @@ const MEDIA_ACCEPT = [
   '.mp4', '.webm', '.mov', '.mkv',
 ].join(',');
 
-// Lightweight lazy loader so 150+ offscreen thumbnails do not bombard network connections on startup
+// Lightweight lazy loader: unmounts off-screen <video> thumbnails & releases hardware decoders (6 GB VRAM safe)
 function LazyAssetThumbnail({ asset, isVideo }) {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef(null);
+  const videoRef = useRef(null);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -30,22 +31,40 @@ function LazyAssetThumbnail({ asset, isVideo }) {
     }
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (isVideo) {
+          // For videos, mount ONLY while near viewport so hardware decoders are freed when scrolled away
+          setIsVisible(entry.isIntersecting);
+        } else if (entry.isIntersecting) {
           setIsVisible(true);
           obs.disconnect();
         }
       },
-      { rootMargin: '300px' }
+      { rootMargin: isVideo ? '180px' : '300px' }
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [isVideo]);
+
+  useEffect(() => {
+    if (!isVideo) return;
+    const v = videoRef.current;
+    return () => {
+      if (v) {
+        try {
+          v.pause();
+          v.removeAttribute('src');
+          v.load();
+        } catch (_) {}
+      }
+    };
+  }, [isVideo, isVisible, asset.url]);
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative' }}>
       {isVisible ? (
         isVideo ? (
           <video
+            ref={videoRef}
             src={asset.url}
             muted
             playsInline

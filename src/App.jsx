@@ -30,70 +30,8 @@ import { resolveRadioAudioUrl } from './constants/radioStations';
 
 export const DEFAULT_PLAYLIST = [
   {
-    id: 'pl_babalon_working_blues',
-    num: '01',
-    title: "Babalon Working Blues — 'O' Shibboleth",
-    url: './assets-bg/babalon-working-blues.mp3',
-    lrcUrl: './assets-bg/babalon-working-blues.lrc',
-    artist: "'O' Shibboleth",
-    duration: 214,
-    storyboardId: 'pl_babalon_working_blues',
-    preset: {
-      selectedStyle: 'timeline',
-      selectedEra: '1940_noir',
-      bpm: 116,
-      chaosLevel: 0.12,
-      chaosEnabled: true,
-      sensitivity: 1.2,
-      reverbWet: 0.30,
-      lyricFont: 'special_elite',
-      lyricSize: 1.35,
-      lyricAnim: 'floating_drift',
-      noFlashing: true,
-    },
-  },
-  {
-    id: 'pl_do_what_thou_wilt',
-    num: '02',
-    title: "Do What Thou Wilt (Hillbilly Hadit) — 'O' Shibboleth",
-    url: './assets-bg/occult-songbook/02 - Do What Thou Wilt (Hillbilly Hadit).mp3',
-    artist: "'O' Shibboleth",
-    duration: 236,
-    preset: {
-      selectedStyle: 'timeline',
-      selectedEra: '1970_grindhouse',
-      bpm: 122,
-      chaosLevel: 0.10,
-      chaosEnabled: true,
-      sensitivity: 1.2,
-      reverbWet: 0.28,
-      lyricFont: 'permanent_marker',
-      lyricSize: 1.5,
-      lyricAnim: 'pulse_slam',
-    },
-  },
-  {
-    id: 'pl_wait_till_you_see_it',
-    title: "Wait Till You SEE It — The Magic Static Society",
-    url: './assets-bg/wait-till-you-see-it.mp3',
-    lrcUrl: './assets-bg/wait-till-you-see-it.lrc',
-    duration: 303,
-    storyboardId: 'pl_wait_till_you_see_it',
-    preset: {
-      selectedStyle: 'timeline',
-      selectedEra: 'lynchian_interzone',
-      bpm: 118,
-      chaosLevel: 0.12,
-      chaosEnabled: true,
-      sensitivity: 1.2,
-      reverbWet: 0.30,
-      lyricFont: 'vt323',
-      lyricSize: 1.65,
-      lyricAnim: 'glitch_pop',
-    },
-  },
-  {
     id: 'pl_excavating_neverland',
+    num: '01',
     title: "Excavating Neverland — The Magic Static Society",
     url: './assets-bg/excavating-neverland.mp3',
     lrcUrl: './assets-bg/excavating-neverland.lrc',
@@ -105,19 +43,44 @@ export const DEFAULT_PLAYLIST = [
       selectedEra: 'default',
       selectedRube: 'none',
       bpm: 120,
-      chaosLevel: 0,
+      chaosLevel: 0.08,
       chaosEnabled: false,
-      sensitivity: 1.1,
+      sensitivity: 1.15,
       reverbWet: 0.25,
       autoDJEnabled: false,
       lyricFont: 'bebas_neue',
       lyricSize: 1.8,
       lyricAnim: 'karaoke_glow',
-      noFlashing: true,
+      noFlashing: false,
+    },
+  },
+  {
+    id: 'pl_eighth_sphere',
+    num: '02',
+    title: "The Eighth Sphere (Steiner's Moon-Demon Problem) — 'O' Shibboleth",
+    url: './assets-bg/eighth-sphere.mp3',
+    lrcUrl: './assets-bg/eighth-sphere.lrc',
+    artist: "'O' Shibboleth",
+    duration: 329,
+    storyboardId: 'pl_eighth_sphere',
+    preset: {
+      selectedStyle: 'timeline',
+      selectedEra: '2020_cyber',
+      selectedRube: 'strangelet_event',
+      bpm: 126,
+      chaosLevel: 0.12,
+      chaosEnabled: true,
+      sensitivity: 1.25,
+      reverbWet: 0.35,
+      lyricFont: 'orbitron',
+      lyricSize: 1.4,
+      lyricAnim: 'glitch_pop',
+      noFlashing: false,
     },
   },
   {
     id: 'pl_high_roller',
+    num: '03',
     title: "High Roller — MonoAtomiX",
     url: './assets-bg/high-roller.mp3',
     lrcUrl: './assets-bg/high-roller.lrc',
@@ -136,112 +99,31 @@ export const DEFAULT_PLAYLIST = [
       lyricFont: 'black_ops',
       lyricSize: 1.45,
       lyricAnim: 'pulse_slam',
-    },
-  },
-  {
-    id: 'pl_thelema_mountain',
-    title: "Thelema Mountain — 'O' Shibboleth",
-    url: './assets-bg/thelema-mountain.mp3',
-    lrcUrl: './assets-bg/thelema-mountain.lrc',
-    duration: 280,
-    storyboardId: 'pl_thelema_mountain',
-    preset: {
-      selectedStyle: 'timeline',
-      selectedEra: '1902_melies',
-      bpm: 112,
-      chaosLevel: 0.08,
-      chaosEnabled: false,
-      sensitivity: 1.05,
-      reverbWet: 0.25,
-      lyricFont: 'cinzel',
-      lyricSize: 1.3,
-      lyricAnim: 'floating_drift',
-      noFlashing: true,
-    },
-  },
-  {
-    id: 'pl_eighth_sphere',
-    title: "The Eighth Sphere (Steiner's Moon-Demon Problem) — 'O' Shibboleth",
-    url: './assets-bg/eighth-sphere.mp3',
-    lrcUrl: './assets-bg/eighth-sphere.lrc',
-    duration: 329,
-    storyboardId: 'pl_eighth_sphere',
-    preset: {
-      selectedStyle: 'timeline',
-      selectedEra: '2020_cyber',
-      selectedRube: 'strangelet_event',
-      bpm: 126,
-      chaosLevel: 0.12,
-      chaosEnabled: true,
-      sensitivity: 1.25,
-      reverbWet: 0.35,
-      lyricFont: 'orbitron',
-      lyricSize: 1.4,
-      lyricAnim: 'glitch_pop',
+      noFlashing: false,
     },
   },
   {
     id: 'pl_radiator',
+    num: '04',
     title: 'Radiator Hums — The Magic Static Society',
     url: './assets-bg/radiator.mp3',
     lrcUrl: './assets-bg/radiator.lrc',
+    artist: "The Magic Static Society",
     duration: 249,
     storyboardId: 'pl_radiator',
     preset: {
       selectedStyle: 'timeline',
       selectedEra: '1970_grindhouse',
+      selectedRube: 'none',
       bpm: 110,
-      chaosLevel: 0.15,
+      chaosLevel: 0.14,
       chaosEnabled: true,
-      sensitivity: 1.1,
+      sensitivity: 1.15,
       reverbWet: 0.35,
       lyricFont: 'press_start',
       lyricSize: 1.15,
       lyricAnim: 'pulse_slam',
-    },
-  },
-  {
-    id: 'pl_the_breach',
-    title: "The Breach (Chasing Shadows) — The Magic Static Society",
-    url: './assets-bg/the-breach.mp3',
-    lrcUrl: './assets-bg/the-breach.lrc',
-    duration: 338,
-    storyboardId: 'pl_the_breach',
-    preset: {
-      selectedStyle: 'third_mind',
-      selectedEra: '1902_melies',
-      selectedRube: 'strangelet_event',
-      bpm: 105,
-      chaosLevel: 0.10,
-      chaosEnabled: true,
-      sensitivity: 1.15,
-      reverbWet: 0.38,
-      lyricFont: 'space_mono',
-      lyricSize: 1.45,
-      lyricAnim: 'karaoke_glow',
-    },
-  },
-  {
-    id: 'pl_pure_kinetic_flow',
-    num: '10',
-    title: "Pure Kinetic Cut (Clean Flow — No Flashing)",
-    url: './assets-bg/excavating-neverland.mp3',
-    lrcUrl: './assets-bg/excavating-neverland.lrc',
-    artist: "The Magic Static Society",
-    duration: 310,
-    preset: {
-      selectedStyle: 'pure_kinetic',
-      selectedEra: 'default',
-      selectedRube: 'none',
-      bpm: 120,
-      chaosLevel: 0,
-      chaosEnabled: false,
-      sensitivity: 1.1,
-      reverbWet: 0.20,
-      lyricFont: 'bebas_neue',
-      lyricSize: 1.75,
-      lyricAnim: 'pulse_slam',
-      noFlashing: true,
+      noFlashing: false,
     },
   },
 ];
@@ -548,7 +430,8 @@ export default function App() {
     if (preset.lyricSize     !== undefined) setLyricSize(preset.lyricSize);
     if (preset.lyricAnim     !== undefined) setLyricAnim(preset.lyricAnim);
     if (preset.lyricAlign    !== undefined) setLyricAlign(preset.lyricAlign);
-    if (preset.noFlashing    !== undefined) setNoFlashing(Boolean(preset.noFlashing));
+    // Always reset noFlashing so an earlier noFlashing:true track never leaves later tracks stuck silent
+    setNoFlashing(Boolean(preset.noFlashing));
     basePresetRef.current = {
       era: preset.selectedEra || 'default',
       rube: preset.selectedRube || 'none',
@@ -857,8 +740,10 @@ export default function App() {
     canRedo,
   ]);
 
-  // Load a playlist entry: load audio + apply its preset + (optionally) restore asset bin
+  // Load a playlist entry: flush GPU/video pools + load audio + apply preset + storyboard
   const handlePlayTrack = useCallback((entry, idx, autoPlay = true) => {
+    // Release hardware video decoders & WebGL textures from previous song (6 GB VRAM safety)
+    try { window.dispatchEvent(new CustomEvent('keneticut:flush-vram')); } catch (_) {}
     setPlaylistIndex(idx);
     setTrackTitle(entry.title);
     const resolvedUrl = resolveRadioAudioUrl(entry.file || entry.url);
@@ -888,7 +773,7 @@ export default function App() {
         })
         .catch(() => {});
     }
-  }, [loadAudioTrack, setReverbWet, loadStoryboard]);
+  }, [loadAudioTrack, applyPreset, handleLoadStoryboard]);
 
   // Advance to the next track in the playlist
   const handlePlaylistAdvance = useCallback(() => {

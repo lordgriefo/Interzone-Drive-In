@@ -18,6 +18,16 @@ import { usePuppetEngine } from '../hooks/usePuppetEngine';
 const TRANSPARENT_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const SMPTE_FALLBACK_URL = TRANSPARENT_1PX;
 
+// Explicit hardware video decoder release (prevents 6 GB VRAM saturation across song switches)
+function releaseVideoElement(v) {
+  if (!v) return;
+  try {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+  } catch (_) {}
+}
+
 // ── TIMELINE CLIP MEDIA ─────────────────────────────────────────────────────
 // Renders one timeline clip and applies its edit flags:
 //   • reversed  → video plays BACKWARDS (HTML video cannot natively, so we scrub
@@ -41,6 +51,15 @@ function TimelineClipMedia({
 }) {
   const videoRef = useRef(null);
   const [metaReady, setMetaReady] = useState(false);
+
+  // Release GPU hardware video decoder immediately when clip unmounts or URL changes
+  useEffect(() => {
+    setMetaReady(false);
+    const v = videoRef.current;
+    return () => {
+      if (v) releaseVideoElement(v);
+    };
+  }, [url, isVideo]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -177,7 +196,7 @@ function TimelineClipMedia({
           playsInline
           muted
           loop
-          preload="auto"
+          preload={isPlaying ? 'auto' : 'metadata'}
           style={finalMediaStyle}
           onLoadedMetadata={() => setMetaReady(true)}
           onError={onError}
@@ -499,36 +518,69 @@ export function CanvasWorkspace({
     chopPointerRef.current = 0;
   }, [assets]);
 
-  // ── Video element factory ────────────────────────────────────────────────
-  // Returns a <video> element ready to render for the given asset URL.
-  // Elements are cached in videoElemsRef so they are not recreated on every
-  // render tick — video decode state is expensive to restart.
+  // ── Video element factory (LRU-capped for 6 GB VRAM GPUs) ──────────────
+  const MAX_POOLED_VIDEOS = 6;
   const getVideoElem = useCallback((url) => {
-    if (videoElemsRef.current[url]) return videoElemsRef.current[url];
+    const pool = videoElemsRef.current;
+    if (pool[url]) {
+      // Touch LRU order
+      const existing = pool[url];
+      delete pool[url];
+      pool[url] = existing;
+      return existing;
+    }
+    // Evict oldest decoders above VRAM cap
+    const keys = Object.keys(pool);
+    while (keys.length >= MAX_POOLED_VIDEOS) {
+      const oldest = keys.shift();
+      releaseVideoElement(pool[oldest]);
+      delete pool[oldest];
+    }
     const vid = document.createElement('video');
     vid.src           = url;
     vid.crossOrigin   = 'anonymous';
     vid.playsInline   = true;
     vid.muted         = true;
     vid.loop          = true;
-    vid.preload       = 'auto';
-    vid.style.display = 'none'; // keep out of DOM flow; render via React element
-    videoElemsRef.current[url] = vid;
-    // Kick off load so readyState advances quickly
+    vid.preload       = 'metadata';
+    vid.style.display = 'none';
+    pool[url] = vid;
     vid.load();
     return vid;
   }, []);
 
-  // Clean up stale video elements when asset list changes
+  // Clean up stale video elements when asset list changes, on track switch, or unmount
   useEffect(() => {
     const activeUrls = new Set((assets || []).map((a) => a.url));
     Object.keys(videoElemsRef.current).forEach((url) => {
       if (!activeUrls.has(url)) {
-        videoElemsRef.current[url].src = '';
+        releaseVideoElement(videoElemsRef.current[url]);
         delete videoElemsRef.current[url];
       }
     });
   }, [assets]);
+
+  useEffect(() => {
+    const flushAllVideos = () => {
+      Object.keys(videoElemsRef.current).forEach((url) => {
+        releaseVideoElement(videoElemsRef.current[url]);
+        delete videoElemsRef.current[url];
+      });
+      // Reset chop & flash timing refs so Song 2/3/4 fire identically to Song 1
+      lastSlideAdvanceRef.current = 0;
+      lastTransientCountRef.current = -1;
+      previousTransientRef.current = false;
+      setFailedUrls({});
+    };
+    window.addEventListener('keneticut:flush-vram', flushAllVideos);
+    return () => {
+      window.removeEventListener('keneticut:flush-vram', flushAllVideos);
+      Object.keys(videoElemsRef.current).forEach((url) => {
+        releaseVideoElement(videoElemsRef.current[url]);
+        delete videoElemsRef.current[url];
+      });
+    };
+  }, []);
 
   // Synchronize slideIndex immediately when user selects an asset in Media Bin
   useEffect(() => {
@@ -1593,8 +1645,14 @@ export function CanvasWorkspace({
       return;
     }
 
-    const loop = () => {
-      setAnimTick((t) => t + 1);
+    let lastTickMs = 0;
+    const loop = (ts) => {
+      // Cap React animTick reconciliation to ~30fps (33ms) to cut GPU/CPU overhead in half on 6 GB VRAM cards
+      // while native <video> playback and direct-DOM beatFlashRef stay full 60fps
+      if (ts - lastTickMs >= 33) {
+        lastTickMs = ts;
+        setAnimTick((t) => t + 1);
+      }
       // Kinetic Auto-Advance Fallback:
       // Guarantees rapid cutting rhythm even during heavy recording load or quiet audio breakdowns
       const currentStyle = (selectedStyleRef.current || '').toLowerCase();
@@ -2143,36 +2201,17 @@ export function CanvasWorkspace({
     };
 
     if (isVideo) {
+      // Single-decoder RGB prism split via CSS drop-shadow (avoids 3x simultaneous hardware video decoders on 6 GB VRAM)
       return (
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-          {/* Red channel — shift left */}
           <video
             src={displayUrl}
-            muted loop autoPlay={isPlaying && !isOfflineRendering} playsInline
+            muted loop autoPlay={isPlaying && !isOfflineRendering} playsInline preload="metadata"
             style={{
               ...mediaStyle,
-              filter: 'saturate(8) hue-rotate(0deg) contrast(1.8) brightness(0.9)',
-              transform: `translateX(-${offset}px)`,
-            }}
-          />
-          {/* Green channel — center (primary) */}
-          <video
-            src={displayUrl}
-            muted loop autoPlay={isPlaying && !isOfflineRendering} playsInline
-            style={{
-              ...mediaStyle,
-              filter: 'saturate(4) hue-rotate(120deg) contrast(1.4) brightness(0.85)',
-              transform: 'none',
-            }}
-          />
-          {/* Blue channel — shift right */}
-          <video
-            src={displayUrl}
-            muted loop autoPlay={isPlaying && !isOfflineRendering} playsInline
-            style={{
-              ...mediaStyle,
-              filter: 'saturate(8) hue-rotate(240deg) contrast(1.8) brightness(0.9)',
-              transform: `translateX(${offset}px)`,
+              mixBlendMode: 'normal',
+              opacity: 1,
+              filter: `contrast(1.2) saturate(1.5) drop-shadow(-${offset}px 0 0 rgba(255,0,64,0.65)) drop-shadow(${offset}px 0 0 rgba(0,229,255,0.65))`,
             }}
           />
         </div>
